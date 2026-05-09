@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MV Music Player</title>
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:Arial, Helvetica, sans-serif;
+    }
+
+    body{
+      height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      background:linear-gradient(135deg,#111,#1e1e2f);
+      color:white;
+    }
+
+    .player{
+      width:350px;
+      background:#202035;
+      padding:25px;
+      border-radius:20px;
+      box-shadow:0 10px 30px rgba(0,0,0,0.4);
+      text-align:center;
+    }
+
+    .cover{
+      width:220px;
+      height:220px;
+      margin:auto;
+      border-radius:20px;
+      overflow:hidden;
+      box-shadow:0 10px 20px rgba(0,0,0,0.4);
+    }
+
+    .cover img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+    }
+
+    h2{
+      margin-top:20px;
+      font-size:24px;
+    }
+
+    p{
+      margin-top:5px;
+      color:#bbb;
+    }
+
+    .progress-container{
+      background:#444;
+      border-radius:10px;
+      margin:20px 0;
+      height:6px;
+      cursor:pointer;
+    }
+
+    .progress{
+      background:#00ffcc;
+      height:100%;
+      width:0%;
+      border-radius:10px;
+    }
+
+    .time{
+      display:flex;
+      justify-content:space-between;
+      font-size:12px;
+      color:#ccc;
+    }
+
+    .controls{
+      margin-top:20px;
+      display:flex;
+      justify-content:center;
+      gap:20px;
+    }
+
+    button{
+      background:#00ffcc;
+      border:none;
+      color:#111;
+      width:55px;
+      height:55px;
+      border-radius:50%;
+      font-size:20px;
+      cursor:pointer;
+      transition:0.3s;
+    }
+
+    button:hover{
+      transform:scale(1.1);
+      background:white;
+    }
+
+    .rotate{
+      animation:spin 8s linear infinite;
+    }
+
+    @keyframes spin{
+      from{transform:rotate(0deg);}
+      to{transform:rotate(360deg);}
+    }
+  </style>
+</head>
+<body>
+
+  <div class="player">
+
+    <div class="cover" id="cover">
+      <img src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?q=80&w=800&auto=format&fit=crop" alt="cover">
+    </div>
+
+    <h2 id="title">Dream Beat</h2>
+    <p id="artist">MV Studio</p>
+
+    <div class="progress-container" id="progress-container">
+      <div class="progress" id="progress"></div>
+    </div>
+
+    <div class="time">
+      <span id="current">0:00</span>
+      <span id="duration">0:00</span>
+    </div>
+
+    <div class="controls">
+      <button id="prev">⏮</button>
+      <button id="play">▶</button>
+      <button id="next">⏭</button>
+    </div>
+
+    <audio id="audio">
+      <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mp3">
+    </audio>
+
+  </div>
+
+  <script>
+    const audio = document.getElementById("audio");
+    const playBtn = document.getElementById("play");
+    const progress = document.getElementById("progress");
+    const progressContainer = document.getElementById("progress-container");
+    const current = document.getElementById("current");
+    const duration = document.getElementById("duration");
+    const cover = document.getElementById("cover");
+
+    let isPlaying = false;
+
+    // Play / Pause
+    playBtn.addEventListener("click", () => {
+      if(isPlaying){
+        audio.pause();
+        playBtn.innerHTML = "▶";
+        cover.classList.remove("rotate");
+      } else {
+        audio.play();
+        playBtn.innerHTML = "⏸";
+        cover.classList.add("rotate");
+      }
+
+      isPlaying = !isPlaying;
+    });
+
+    // Update Progress
+    audio.addEventListener("timeupdate", () => {
+      const {duration:dur, currentTime} = audio;
+
+      const percent = (currentTime / dur) * 100;
+      progress.style.width = percent + "%";
+
+      // Time
+      let curMin = Math.floor(currentTime / 60);
+      let curSec = Math.floor(currentTime % 60);
+
+      if(curSec < 10) curSec = "0" + curSec;
+
+      current.innerText = `${curMin}:${curSec}`;
+
+      let durMin = Math.floor(dur / 60);
+      let durSec = Math.floor(dur % 60);
+
+      if(durSec < 10) durSec = "0" + durSec;
+
+      if(dur){
+        duration.innerText = `${durMin}:${durSec}`;
+      }
+    });
+
+    // Click Progress Bar
+    progressContainer.addEventListener("click", (e) => {
+      const width = progressContainer.clientWidth;
+      const clickX = e.offsetX;
+      const dur = audio.duration;
+
+      audio.currentTime = (clickX / width) * dur;
+    });
+
+    // Auto Reset
+    audio.addEventListener("ended", () => {
+      playBtn.innerHTML = "▶";
+      cover.classList.remove("rotate");
+      isPlaying = false;
+    });
+
+    // Dummy buttons
+    document.getElementById("prev").onclick = () => {
+      alert("Previous Track");
+    };
+
+    document.getElementById("next").onclick = () => {
+      alert("Next Track");
+    };
+  </script>
+
+</body>
+</html>
